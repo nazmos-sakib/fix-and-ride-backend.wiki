@@ -1,43 +1,89 @@
-Welcome to the fix-and-ride-backend wiki!
 
-🚀 Spring Boot as a systemd Service (Debian / Ubuntu)
+Welcome to the **fix-and-ride-backend** project wiki.
 
-1️⃣ Build your Spring Boot JAR (once)
-> `mvn clean package`
+This document explains how to **build, deploy, and run the Spring Boot backend as a `systemd` service** on a **Debian-based Linux distribution** (Debian / Ubuntu / Raspberry Pi OS).
 
-Assume the jar is: `target/fix-0.0.1-SNAPSHOT.jar`
+---
 
+## 📌 Prerequisites
 
-2️⃣ Choose a proper location (best practice)
+Ensure the following are installed on your system:
 
-Move the jar to /opt (common for custom apps):
+- Java 21 (OpenJDK)
+- Maven 3.9.12
+- Git
+- systemd-based Linux OS
 
-> `sudo mkdir -p /opt/fix-backend-systemd  `     
-> `sudo cp target/myapp-0.0.1-SNAPSHOT.jar /opt/fix-backend-systemd/fix-app.jar `    
-> `sudo chown -R $USER:$USER /opt/fix-backend-systemd   `
-
-
-3️⃣ Create the systemd service file.       
-> `sudo nano /etc/systemd/system/fix-backend.service`
-
-
-Paste this exact configuration
-
+Verify:
+```bash
+java -version
+mvn -version
+git -v
 ```
+
+---
+
+## 🚀 Running Spring Boot as a systemd Service
+
+### 1️⃣ Clone the Repository
+```bash
+git clone https://github.com/nazmos-sakib/fix-and-ride-backend.git
+```
+
+### 2️⃣ Navigate to the Project Directory
+```bash
+cd fix-and-ride-backend
+```
+
+---
+
+### 3️⃣ Build the Spring Boot JAR (one-time)
+```bash
+mvn clean package
+```
+
+Assumed output JAR:
+`target/fix-and-ride-0.0.1-SNAPSHOT.jar`
+
+---
+
+### 4️⃣ Move the JAR to a Production Location (Best Practice)
+
+```bash
+sudo mkdir -p /opt/fix-backend-systemd
+```
+```bash
+sudo cp target/fix-and-ride-0.0.1-SNAPSHOT.jar /opt/fix-backend-systemd/fix-app.jar
+```
+```bash
+sudo chown -R $USER:$USER /opt/fix-backend-systemd
+```
+
+---
+
+## ⚙️ systemd Service Configuration
+
+### 5️⃣ Create the systemd Service File
+```bash
+sudo nano /etc/systemd/system/fix-backend.service
+```
+
+Paste the following configuration:
+
+```ini
 [Unit]
 Description=fix and ride - Spring Boot Application
 After=network.target
 
 [Service]
 Type=simple
-User=pi1
+User=YOUR_LINUX_USER
 WorkingDirectory=/opt/fix-backend-systemd
-ExecStart=/usr/lib/jvm/java-21-openjdk-arm64/bin/java -jar /opt/fix-backend-systemd/fix-app.jar
+ExecStart=/usr/bin/java -jar /opt/fix-backend-systemd/fix-app.jar
 SuccessExitStatus=143
 Restart=always
 RestartSec=5
 
-# Logging
 StandardOutput=append:/var/log/fix-backend-service-output.log
 StandardError=append:/var/log/fix-backend-service-error.log
 
@@ -45,40 +91,60 @@ StandardError=append:/var/log/fix-backend-service-error.log
 WantedBy=multi-user.target
 ```
 
-🔧 Important:
-Replace:
-
-> `User=YOUR_LINUX_USER`
-
+🔧 Important: Replace `User=YOUR_LINUX_USER`    
 to find out current user type:
+```bash
+whoami
+```
 
-> `whoami`
+---
 
-4️⃣ Reload systemd.  
-> `sudo systemctl daemon-reexec`     
-> `sudo systemctl daemon-reload`
+## 🔄 systemd Commands
+- Reload systemd.  
+```bash
+sudo systemctl daemon-reexec
+```   
+```bash   
+sudo systemctl daemon-reload
+``` 
+- Start the service
+```bash 
+sudo systemctl start fix-backend
+```
+- Enable auto-start on boot
+```bash 
+sudo systemctl enable fix-backend
+```   
+- Verify status  
+```bash 
+systemctl status fix-backend
+systemctl show -p MainPID --value fix-backend
+```
 
+---
 
-5️⃣ Start the service
-> `sudo systemctl start fix-backend`
+## 📄 Logs
 
-6️⃣ Enable auto-start on boot
-> `sudo systemctl enable fix-backend`
+```bash
+tail -f /var/log/fix-backend-service-output.log
+journalctl -u fix-backend -f
+```
 
-7️⃣ Verify status
-> `systemctl status fix-backend`
+---
 
-📄 View logs (real-time)     
-> `tail -f /var/log/fix-backend-service-output.log`
+## 🛑 Service Management
 
-Or using journald:   
-> `journalctl -u fix-backend -f`
+```bash
+sudo systemctl stop fix-backend
+sudo systemctl restart fix-backend
+```
 
-🛑 Stop / Restart       
-> `sudo systemctl stop fix-backend`     
-> `sudo systemctl restart fix-backend`    
+---
 
-💥 Update deployment (zero headache)   
-> `sudo systemctl stop fix-backend`      
-> `sudo cp target/fix-backend-0.0.1-SNAPSHOT.jar /opt/fix-backend-systemd/app.jar`    
-> `sudo systemctl start myapp`
+## 💥 Updating Deployment
+
+```bash
+sudo systemctl stop fix-backend
+sudo cp target/f-0.0.1-SNAPSHOT.jar /opt/fix-backend-systemd/fix-app.jar
+sudo systemctl start fix-backend
+```
