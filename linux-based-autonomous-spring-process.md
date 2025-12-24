@@ -51,6 +51,8 @@ Assumed output JAR:
 
 ```bash
 sudo mkdir -p /opt/fix-backend-systemd
+
+sudo mkdir -p /opt/fix-backend-systemd/database
 ```
 ```bash
 sudo cp target/fix-and-ride-0.0.1-SNAPSHOT.jar /opt/fix-backend-systemd/fix-app.jar
@@ -58,7 +60,6 @@ sudo cp target/fix-and-ride-0.0.1-SNAPSHOT.jar /opt/fix-backend-systemd/fix-app.
 ```bash
 sudo chown -R $USER:$USER /opt/fix-backend-systemd
 ```
-
 ---
 
 ## ⚙️ systemd Service Configuration
