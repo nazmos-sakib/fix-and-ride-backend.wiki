@@ -90,16 +90,28 @@ result: `HTTP/1.1 201 created`
 
 Fuzzed example:
 ```bash
-curl -k -v -X POST https://192.168.1.143:9090/api/user/auth/signup \
+curl -k -v -X POST https://192.168.1.111:9090/api/user/auth/signup \
   -H "Content-Type: application/json" \
-  -d '{  "firstName": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",  "lastName": "' OR 1=1 --",  "address": "",  "houseNo": null,  "post": "!!!",  "city": "%%%%", "email": "invalid-email",  "password": ""}'
+  -d '{  "firstName": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",  "lastName": "\'' OR 1=1 --",  "address": "",  "houseNo": null,  "post": "!!!",  "city": "%%%%", "email": "invalid-email",  "password": ""}'
 ```
 
-**Observation**: Bean Validation annotations (@NotBlank, @Email, etc.) correctly rejected malformed input. No SQL injection was possible due to JPA parameterized queries.
+result: 
+```bash
+< HTTP/1.1 401
+<
+    { "error": "Unauthorized" }
+```
+
+![signup-fuzzing](screenshots/signup-fuzzing.png)
+
+
+**Observation**: 
+ - Bean Validation annotations (@NotBlank, @Email, etc.) correctly rejected malformed input. 
+ - No SQL injection was possible due to JPA parameterized queries.
 
 ### 6.2 Parameter Tampering – Booking Creation
 
-**Target**: POST https://localhost:9090/api/user/booking/create
+**Target**: `POST https://192.168.1.111:9090/api/user/booking/create`
 
 **Normal booking data (example values)**:  
 ```json
